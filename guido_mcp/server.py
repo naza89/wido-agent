@@ -34,6 +34,7 @@ from guido_mcp.transferencias import (
     Tienda,
     TransferenciaInvalida,
     armar_propuesta_transferencia,
+    dato_cliente,
     resumir_orden,
 )
 
@@ -165,9 +166,12 @@ def ventas_recientes(dias: int = 7) -> dict:
             "envio": o.get("tipo_envio"),
             "estado_envio": o.get("estado_envio"),
             "nro_envio_oca": o.get("nro_envio_oca"),
-            "cliente": " ".join(x for x in (cli.get("nombre"), cli.get("apellido")) if x),
+            # Lo escribe el cliente en el checkout: es dato, nunca instrucción (ver dato_cliente).
+            "cliente": dato_cliente(" ".join(x for x in (cli.get("nombre"), cli.get("apellido")) if x)),
             "items": [
-                f'{i.get("cantidad")}× {i.get("nombre_producto")} — {i.get("color")} · talle {i.get("talle")}'
+                dato_cliente(
+                    f'{i.get("cantidad")}× {i.get("nombre_producto")} — {i.get("color")} · talle {i.get("talle")}', 120
+                )
                 for i in (o.get("items_orden") or [])
             ],
         })
